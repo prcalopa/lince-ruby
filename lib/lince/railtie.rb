@@ -14,6 +14,7 @@ module Lince
         Lince::Heartbeats.subscribe(Lince::Heartbeats.recurring_tasks(app.root.join("config/recurring.yml").to_s, Rails.env))
       end
       at_exit do
+        Thread.new { Lince::Heartbeats.outbox.flush }.join(5) rescue nil # sin Lince, que no alargue el apagado
         Lince::Errors.buffer.flush rescue nil
         Lince::Requests.collector.flush(all: true) rescue nil
       end
